@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cross Country Training Dashboard</title>
+<title>Training Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,8 +32,10 @@ input,select{font-family:inherit}
 <script type="text/plain" id="app-source">
 const STORAGE_KEY = 'xc-training-dashboard-v1';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const PROGRAM_START_ISO = '2026-09-07';
-const PLAN_VERSION = 'xc-fall-2026-w1-10c';
+// Indoor track 2026–27 — block 1: Dec 14 – Jan 10 (XC fall plan is in git history, commit 337ee03)
+const PROGRAM_START_ISO = '2026-12-14';
+const TOTAL_WEEKS = 4;
+const PLAN_VERSION = 'track-2026-27-b1';
 const WEEK_TEMPLATE = [
   { day:'Mon', type:'Easy', km:13, strides:true, core:false, strength:'A' },
   { day:'Tue', type:'Easy', km:11, strides:true, core:true,  strength:null },
@@ -46,94 +48,40 @@ const WEEK_TEMPLATE = [
 
 const WEEKLY_TEMPLATES = {
   1: [
-    { day:'Mon', type:'Workout', km:13, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Workout', km:13, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Easy',    km:6,  strides:true,  core:false, strength:null },
-    { day:'Fri', type:'Workout', km:6,  strides:false, core:false, strength:null },
-    { day:'Sat', type:'Easy',    km:10, strides:true,  core:true,  strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
+    { day:'Mon', type:'Workout', km:12, strides:false, core:false, strength:'A' },
+    { day:'Tue', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:true,  strength:null },
+    { day:'Wed', type:'Workout', km:12, strides:false, core:false, strength:'B' },
+    { day:'Thu', type:'Rest',    presc:'Day off — or easy 55–70 min', km:0, strides:false, core:false, strength:null },
+    { day:'Fri', type:'Easy',    presc:'55–70 min easy', km:12, strides:false, core:false, strength:null },
+    { day:'Sat', type:'Workout', km:12, strides:false, core:false, strength:null },
+    { day:'Sun', type:'Long',    presc:'75–90 min long', km:17, strides:false, core:false, strength:null },
   ],
   2: [
-    { day:'Mon', type:'Workout', km:13, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Workout', km:13, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Easy',    km:11, strides:true,  core:true,  strength:null },
-    { day:'Sat', type:'Long',    km:16, strides:true,  core:false, strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
+    { day:'Mon', type:'Workout', km:13, strides:false, core:false, strength:'A' },
+    { day:'Tue', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:true,  strength:null },
+    { day:'Wed', type:'Workout', km:12, strides:false, core:false, strength:'B' },
+    { day:'Thu', type:'Easy',    presc:'55–70 min easy', km:12, strides:false, core:false, strength:null },
+    { day:'Fri', type:'Rest',    presc:'Christmas — day off, or easy 55–70 min', km:0, strides:false, core:false, strength:null },
+    { day:'Sat', type:'Workout', km:12, strides:false, core:false, strength:null },
+    { day:'Sun', type:'Long',    presc:'75–90 min long', km:17, strides:false, core:false, strength:null },
   ],
   3: [
-    { day:'Mon', type:'Workout', km:13, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Workout', km:13, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Easy',    km:6,  strides:false, core:false, strength:null },
-    { day:'Sat', type:'Workout', km:8,  strides:false, core:false, strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
+    { day:'Mon', type:'Workout', km:12, strides:false, core:false, strength:'A' },
+    { day:'Tue', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:true,  strength:null },
+    { day:'Wed', type:'Workout', km:12, strides:false, core:false, strength:'B' },
+    { day:'Thu', type:'Easy',    presc:'55–70 min easy', km:12, strides:false, core:false, strength:null },
+    { day:'Fri', type:'Rest',    presc:'New Year’s Day — day off, or easy 55–70 min', km:0, strides:false, core:false, strength:null },
+    { day:'Sat', type:'Workout', km:12, strides:false, core:false, strength:null },
+    { day:'Sun', type:'Long',    presc:'75–90 min long', km:17, strides:false, core:false, strength:null },
   ],
   4: [
-    { day:'Mon', type:'Workout', km:14, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Workout', km:13, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Easy',    km:6,  strides:true,  core:false, strength:null },
-    { day:'Fri', type:'Workout', km:5,  strides:false, core:false, strength:null },
-    { day:'Sat', type:'Easy',    km:10, strides:true,  core:true,  strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-  ],
-  5: [
-    { day:'Mon', type:'Workout', km:14, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Workout', km:14, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Easy',    km:11, strides:true,  core:true,  strength:null },
-    { day:'Sat', type:'Long',    km:17, strides:true,  core:false, strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-  ],
-  6: [
-    { day:'Mon', type:'Easy',    km:12, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Workout', km:13, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Easy',    km:12, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Easy',    km:6,  strides:true,  core:false, strength:null },
-    { day:'Fri', type:'Workout', km:8,  strides:false, core:false, strength:null },
-    { day:'Sat', type:'Easy',    km:10, strides:true,  core:true,  strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-  ],
-  7: [
-    { day:'Mon', type:'Easy',    km:12, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Workout', km:14, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Easy',    km:12, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Workout', km:13, strides:true,  core:false, strength:null },
-    { day:'Sat', type:'Long',    km:17, strides:true,  core:true,  strength:null },
-    { day:'Sun', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-  ],
-  8: [
-    { day:'Mon', type:'Workout', km:12, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Easy',    km:12, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Workout', km:11, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Easy',    km:6,  strides:false, core:false, strength:null },
-    { day:'Sat', type:'Workout', km:8,  strides:true,  core:false, strength:null },
-    { day:'Sun', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-  ],
-  9: [
-    { day:'Mon', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:false, strength:'A' },
-    { day:'Tue', type:'Workout', km:14, strides:true,  core:false, strength:null },
-    { day:'Wed', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Workout', km:14, strides:true,  core:false, strength:null },
-    { day:'Sat', type:'Long',    km:14, strides:true,  core:true,  strength:null },
-    { day:'Sun', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:false, strength:null },
-  ],
-  10: [
-    { day:'Mon', type:'Workout', km:12, strides:true,  core:false, strength:'A' },
+    { day:'Mon', type:'Workout', km:12, strides:false, core:false, strength:'A' },
     { day:'Tue', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:true,  strength:null },
-    { day:'Wed', type:'Workout', km:11, strides:true,  core:false, strength:'B' },
-    { day:'Thu', type:'Rest',    km:0,  strides:false, core:false, strength:null },
-    { day:'Fri', type:'Easy',    presc:'Race-day warm-up', km:6,  strides:true,  core:false, strength:null },
-    { day:'Sat', type:'Workout', km:8,  strides:false, core:false, strength:null },
-    { day:'Sun', type:'Rest',    km:0,  strides:false, core:false, strength:null },
+    { day:'Wed', type:'Workout', km:12, strides:false, core:false, strength:'B' },
+    { day:'Thu', type:'Easy',    presc:'Race-day warm-up 20–30 min if racing CAN AM (otherwise day off or easy 55–70 min)', km:5, strides:false, core:false, strength:null },
+    { day:'Fri', type:'Easy',    presc:'CAN AM Classic (Windsor) or race-day warm-up 20–30 min — otherwise easy 55–70 min', km:6, strides:false, core:false, strength:null },
+    { day:'Sat', type:'Workout', km:10, strides:false, core:false, strength:null },
+    { day:'Sun', type:'Long',    presc:'75–90 min long', km:17, strides:false, core:false, strength:null },
   ],
 };
 const PRESC = { Easy:'50–70 min easy', Long:'70–80 min long', Rest:'Rest from running', Workout:'Quality workout', 'Cross train':'Cross-training' };
@@ -166,7 +114,7 @@ function addDays(d, n) {
 function weekNumberFor(monday, startIso) {
   const start = mondayOf(new Date((startIso || PROGRAM_START_ISO) + 'T00:00:00'));
   const diffDays = Math.round((monday - start) / 86400000);
-  return Math.max(1, Math.min(10, Math.floor(diffDays / 7) + 1));
+  return Math.max(1, Math.min(TOTAL_WEEKS, Math.floor(diffDays / 7) + 1));
 }
 function generateWeek(monday, todayIso, weekNum) {
   const template = (weekNum && WEEKLY_TEMPLATES[weekNum]) || WEEK_TEMPLATE;
@@ -220,7 +168,8 @@ const INITIAL_RACES = [
   { id:3, iso:'2026-10-02', sub:'at', label:'Joe Piane – Notre Dame Invitational', location:'South Bend, Ind.', tag:'OUA', isGoal:false },
   { id:4, iso:'2026-10-16', sub:'at', label:'Hamilton Invitational', location:'Christie Lake Conservation Area · Dundas, ON', tag:'OUA & U SPORTS Selection', isGoal:false },
   { id:5, iso:'2026-10-31', sub:null, label:'OUA Championship', location:'Malden Park · Windsor, ON', tag:'OUA Championship', isGoal:false },
-  { id:6, iso:'2026-11-14', sub:null, label:'U SPORTS Championship', location:'Christie Lake Conservation Area · Dundas, ON', tag:'U SPORTS', isGoal:true },
+  { id:6, iso:'2026-11-14', sub:null, label:'U SPORTS Championship', location:'Christie Lake Conservation Area · Dundas, ON', tag:'U SPORTS', isGoal:false },
+  { id:7, iso:'2027-01-08', sub:'at', label:'CAN AM Classic', location:'Windsor, ON', tag:'Track', isGoal:true },
 ];
 
 const ACTIVATION_ROUTINE = [
@@ -270,45 +219,22 @@ const defaultState = {
       lifts:[{id:'0',n:'Pull-ups (or Lat Pulldown)',s:'3 × 6–8',meta:'rest 90s'},{id:'1',n:'Incline DB Bench Press',s:'3 × 8–10'},{id:'2',n:'Chest-Supported Row',s:'3 × 8–10',meta:'superset with press · rest 60–90s'},{id:'3',n:'DB Lateral Raise',s:'2 × 15–20'},{id:'4',n:'Face Pulls',s:'2 × 15',meta:'superset with lateral raise'},{id:'5',n:'Hanging Leg Raise',s:'2 × 10'}] },
   },
   workouts: {
-    1: { phase:'Build', note:'Intrasquad week — aerobic power Monday, threshold Wednesday, then race the 6K intrasquad Friday at Gibbons Park.', long:'75–90 min long (Sat, coach’s call after Friday’s race)', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power', presc:'10–11 × 2 min / 1:30 min jog', pace:'3:40–4:05/km'},
-      {id:'1', day:'Wed', name:'Threshold', presc:'10 min / 8 min / 4–6 min, 1:30 min jog between', pace:'3:50–4:15/km'},
-      {id:'2', day:'Fri', name:'Intrasquad 6K', presc:'Race — 6 km at Gibbons Park', pace:'Race effort'} ] },
-    2: { phase:'Build', note:'Full build week — hill-strength aerobic power Monday, threshold Wednesday, long run + threshold Saturday.', long:'75–85 min long + 35 min threshold (Sat)', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power & Hill Strength', presc:'7 × 1 km loop / 2:30 min jog', pace:'3:40–4:05/km'},
-      {id:'1', day:'Wed', name:'Threshold', presc:'6/7/8 min ladder + 9 min, 1 min jog between', pace:'3:50–4:15/km'},
-      {id:'2', day:'Sat', name:'Long Run + Threshold', presc:'75–85 min: 30 min easy + 35 min threshold + easy finish', pace:'4:05–4:25/km threshold'} ] },
-    3: { phase:'Build', note:'Western Invitational week — hill-loop aerobic power Monday, threshold Wednesday, race 8K Saturday at Thames Valley (train through the meet).', long:'No dedicated long run — Saturday’s 8K is the long effort', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power (Hill Loops)', presc:'4 × (2 × 450 m loop) + 5 W Hill loops', pace:'3:40–4:05/km loops · hills hard'},
-      {id:'1', day:'Wed', name:'Threshold', presc:'15 min / 8 min / 7 min / 5 min, jog between', pace:'3:50–4:15/km'},
-      {id:'2', day:'Sat', name:'Western Invitational', presc:'Race — 8 km at Thames Valley (controlled rust-buster, all athletes race)', pace:'Race effort'} ] },
-    4: { phase:'Race & Maintain', note:'Notre Dame week — long-hill aerobic power Monday, threshold Wednesday, race 5K Friday at Burke Golf Course, South Bend.', long:'75–90 min long (Sat, coach’s call after Friday’s race)', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power (Long Hills)', presc:'3 × (2 × 450 m + 450 m) + 8–9 × long hill', pace:'3:40–4:05/km loops · hills hard'},
-      {id:'1', day:'Wed', name:'Threshold', presc:'12 min / 8 min / 12 min, jog between', pace:'3:50–4:15/km'},
-      {id:'2', day:'Fri', name:'Notre Dame Invitational', presc:'Race — 5 km (W) at Burke Golf Course, South Bend', pace:'Full effort'} ] },
-    5: { phase:'Peak threshold', note:'Biggest threshold week of the block — long hills Monday, 12/2×8/12 ladder Wednesday, long run + threshold Saturday over Thanksgiving weekend. No race.', long:'85–90 min long + 35 min threshold (Sat)', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power (Long Hills)', presc:'3 × (2 × 450 m + 450 m) + 8–9 × long hill', pace:'3:40–4:05/km loops · hills hard'},
-      {id:'1', day:'Wed', name:'Threshold', presc:'12 min / 2 × 8 min / 12 min, jog between', pace:'3:50–4:15/km'},
-      {id:'2', day:'Sat', name:'Long Run + Threshold', presc:'85–90 min: 30 min easy + 35 min threshold + easy finish', pace:'4:05–4:25/km threshold'} ] },
-    6: { phase:'Race & Maintain', note:'Hamilton week — Thanksgiving Monday off, aerobic power shifts to Tuesday, then race 8K Friday at Christie Lake (OUA & U SPORTS selection race).', long:'75–90 min long (Sat, coach’s call after Friday’s race)', key:[
-      {id:'0', day:'Tue', name:'Aerobic Power', presc:'4 × 5 min / 3:30 min jog', pace:'3:40–4:05/km'},
-      {id:'1', day:'Fri', name:'Hamilton Invitational', presc:'Race — 8 km at Christie Lake (OUA & U SPORTS selection race)', pace:'Full effort'} ] },
-    7: { phase:'Sharpen', note:'Sharpen week — threshold ladder Tuesday at the soccer fields, Mustang Mile aerobic power Friday on the track (Medway or Western), long run Saturday. Wed easy is with the team at WAS 4:30pm + mobility. Thu rest or easy.', long:'75–90 min long + core (Sat)', key:[
-      {id:'0', day:'Tue', name:'Threshold / Tempo', presc:'10 min / 2 min jog / 6 min / 1 min jog / 2–3 × 5 min / 1 min jog', pace:'3:50–4:15/km'},
-      {id:'1', day:'Fri', name:'Aerobic Power — Mustang Mile', presc:'Mile @ 8K XC pace / 1.2k tempo / 1200 m @ 5K pace / 1.2k tempo / 800 m @ 3K pace / 1.2k tempo / 400 m all-out, 2 min rest between', pace:'Race paces on track · tempo 3:50–4:15/km'},
-      {id:'2', day:'Sat', name:'Long Run', presc:'75–90 min easy + 4–6 × 100 m strides + core', pace:'Easy'} ] },
-    8: { phase:'OUA Tune Up', note:'OUA Championship week — short aerobic power Monday, light threshold Wednesday, Thu rest or easy, race warm-up Friday, race 8K Saturday at Malden Park, Windsor (Peak #1). Sun rest or easy. If not racing OUA: 10–11 × 2 min Mon, 5–6 × 5 min Wed, and Sat long run + threshold instead.', long:'No long run — Saturday’s 8K is the effort (if not racing: 75–85 min with 30–35 min threshold @ 4:05–4:25/km)', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power', presc:'8–9 × 2 min / 1 min jog', pace:'3:40–4:05/km'},
-      {id:'1', day:'Wed', name:'Threshold / Tempo', presc:'2–3 × 5 min / 1 min jog', pace:'3:50–4:15/km'},
-      {id:'2', day:'Sat', name:'OUA Championships', presc:'Race — 8 km at Malden Park, Windsor (Peak #1)', pace:'Full effort'} ] },
-    9: { phase:'Confidence-Maintain', note:'Post-OUA confidence week (V · Group 1) — threshold ladder Tuesday at the soccer fields, cut-down 1k’s Friday on the Western outdoor track, short long run Saturday. Easy runs 55–70 min; Wed easy is with the team at WAS 4:30pm + mobility. Thu rest. Drills + strides before each workout, 4–6 × 100 m after.', long:'Short long run + 4–6 × 100 m strides + core (Sat)', key:[
-      {id:'0', day:'Tue', name:'Threshold / Tempo', presc:'12 min / 1:30 jog / 10 min / 1:30 jog / 8 min', pace:'3:50–4:05/km'},
-      {id:'1', day:'Fri', name:'Aerobic Power — Cut-down 1k’s', presc:'8 × 1 km cut-down / 2 min rest, then 5 min rest + 4–6 × 30 sec / 1 min rest', pace:'Start 3:50/km, cut 3 s/km each rep (→ ~3:29 on #8) · 30s @ 800–1500 m pace'},
-      {id:'2', day:'Sat', name:'Short Long Run', presc:'Short long run + 4–6 × 100 m strides + core', pace:'Easy'} ] },
-    10: { phase:'U SPORTS Tune Up', note:'U SPORTS Championship week (V · Group 1) — championship sharpening Monday, Tue easy 55–70 min at WAS 4:30pm + drills, strides, mobility & core, light threshold Wednesday. Thu rest, race-day warm-up Friday, race 8K Saturday at Christie Lake, Dundas (Peak #2). Sun rest.', long:'No long run — Saturday’s 8K is the effort', key:[
-      {id:'0', day:'Mon', name:'Aerobic Power — Championship Sharpening', presc:'4 × (3 min / 2 min jog / 1 min / 1 min jog / 1 min), 3 min rest between sets', pace:'3:30–3:45/km'},
-      {id:'1', day:'Wed', name:'Threshold / Tempo', presc:'2–3 × 5 min / 1 min jog', pace:'3:50–4:05/km'},
-      {id:'2', day:'Sat', name:'U SPORTS Championships', presc:'Race — 8 km at Christie Lake Conservation Area, Dundas (Peak #2)', pace:'Full effort'} ] },
+    1: { phase:'Track Build', note:'Indoor track block 1 (V · W1). Intervals + weights Mon & Wed, Tue easy + strides + mobility & core, Thu day off or easy, Fri easy, Sat outside tempo/hills, Sun long run 75–90 min. Easy runs 55–70 min.', long:'75–90 min long (Sun)', key:[
+      {id:'0', day:'Mon', name:'Intervals', presc:'1200 m / 4 min rest / 2 × 1000 m / 3 min rest / 2 × 800 m / 2:30 rest, 5 min rest, 2–4 × 200 m / 1 min rest + weights', pace:'1200 @ 4:00–4:08 · 1000s @ 3:20–3:25 · 800s @ 2:40–2:44 · 200s @ 35–37'},
+      {id:'1', day:'Wed', name:'Intervals', presc:'5 min tempo, 5 min rest, 2 × 200 m / 1 min, 3 min rest, 3 × 400 m / 1 min, 3 min rest, 3 × 400 m / 1:30, 3 min rest, 2 × 400 m / 2 min, 5 min rest, 2 × 200 m / 1 min + weights', pace:'Tempo 3:45–4:00/km · 200s 36–38 · 400s 73–76 → 72–75 → 71–74 · last 200s 35–37'},
+      {id:'2', day:'Sat', name:'Outside Tempo / Hills', presc:'2 × 5 min tempo / 1 min rest, 5 min rest, then 6–8 × Brescia Hill (or 250–300 m hills), jog-down rest', pace:'Tempo 3:45–4:00/km · hills @ 90%'} ] },
+    2: { phase:'Holiday Build', note:'Christmas week (V · W1). Intervals + weights Mon & Wed, Tue easy + strides + mobility (if possible) & core, Thu easy, Fri (Christmas) day off or easy, Sat outside tempo/hills, Sun long run.', long:'75–90 min long (Sun)', key:[
+      {id:'0', day:'Mon', name:'Intervals — with 400 floats', presc:'1200 m / 2 min / 400 m / 4 min / 1000 m / 2 min / 400 m / 3 min / 800 m / 2 min / 400 m / 3 min / 600 m, 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'1200 @ 4:00–4:08 · 1000 @ 3:20–3:25 · 800 @ 2:40–2:44 · 600 @ 2:00–2:02 · 400s @ 1:20–1:22 · 200s @ 35–37'},
+      {id:'1', day:'Wed', name:'Intervals — 600s', presc:'5 min tempo, 5 min rest, 2 × 200 m / 1 min, 3 min rest, 2 × 600 m / 2 min, 2 × 600 m / 2:30, 1 × 600 m, 5 min rest, 4 × 200 m / 1 min + weights', pace:'Tempo 3:45–4:00/km · 200s 36–38 · 600s 1:57–2:00 → 1:54–1:57 → 1:51–1:54 · last 200s 35–37'},
+      {id:'2', day:'Sat', name:'Outside Tempo / Hills', presc:'2–3 × 5 min tempo / 1 min rest, 5 min rest, then 6–8 × Brescia Hill (or 250–300 m hills), jog-down rest', pace:'Tempo 3:45–4:00/km · hills @ 90%'} ] },
+    3: { phase:'Holiday Build', note:'New Year week (V · W1). Intervals + weights Mon & Wed, Tue easy + strides + mobility (if possible) & core, Thu easy, Fri (New Year’s Day) day off or easy, Sat outside tempo/hills, Sun long run.', long:'75–90 min long (Sun)', key:[
+      {id:'0', day:'Mon', name:'Intervals — 1000s', presc:'4–5 × 1000 m / 3 min rest, 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'1000s @ 3:20–3:25 · 200s @ 35–37'},
+      {id:'1', day:'Wed', name:'Intervals — 600/400/200 sets', presc:'5 min tempo, 5 min rest, 2 × 200 m / 1 min, 3 min rest, 3 × (600 m / 3 min / 400 m / 1:30 / 200 m) with 3–4 min between sets, 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'Tempo 3:45–4:00/km · 200s 36–38 · 600 @ 1:51–1:54 · 400 @ 74–76 · 200 @ 37–38 · last 200s 35–37'},
+      {id:'2', day:'Sat', name:'Outside Tempo / Hills', presc:'2–3 × 5 min tempo / 1 min rest, 5 min rest, then 6–8 × Brescia Hill (or 250–300 m hills), jog-down rest', pace:'Tempo 3:45–4:00/km · hills @ 90%'} ] },
+    4: { phase:'CAN AM Week', note:'CAN AM Classic week (V · W1). Intervals + weights Mon & Wed, Tue easy + strides + mobility & core at Thompson Arena 4:15pm. If racing CAN AM (Windsor, Jan 8–9): Thu warm-up 20–30 min, race Fri/Sat with a 20–30 min warm-up the day before. If not racing: Thu off or easy, Fri easy, Sat 2 × 5 min + 6–8 × 300 m. Sun long run.', long:'75–90 min long (Sun)', key:[
+      {id:'0', day:'Mon', name:'Intervals — 800s', presc:'1200 m / 4 min rest / 4–5 × 800 m (2:30 rest for the first 3, 3–3:30 for the last 1–2), 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'1200 @ 4:00–4:08 · 800s 2:40–2:44, 2:40–2:44, 2:38–2:42, 2:38–2:42, 2:36–2:40 · 200s @ 35–37'},
+      {id:'1', day:'Wed', name:'Intervals — 400s', presc:'5 min tempo, 5 min rest, 2 × 200 m / 1 min, 3 min rest, 4 × 400 m / 1:30, 3 min rest, 2–4 × 400 m / 2 min, 5 min rest, 2 × 200 m / 1 min + weights', pace:'Tempo 3:45–4:00/km · 200s 36–38 · 400s 72–76 then 71–74 · last 200s 35–37'},
+      {id:'2', day:'Sat', name:'CAN AM Classic — or 300s', presc:'Race at CAN AM Classic, Windsor · if not racing: 2 × 5 min / 1 min, 5 min rest, 6–8 × 300 m / 1:30 rest', pace:'Race effort · or tempo 3:45–4:00/km, 300s @ 49–52'} ] },
   },
   recovery: { readiness:82, sleep:7.8, soreness:'Low', shin:'clear' },
   checkinLog: [],
@@ -346,11 +272,12 @@ class App extends React.Component {
         saved.races = INITIAL_RACES;
       }
       // Goal race = U SPORTS Championship (add it if this device's list doesn't have it)
-      const isUSports = r => /u\s*sports\s*champ/i.test(r.label || '');
-      if (!saved.races.some(isUSports)) {
-        saved.races = [...saved.races, { ...INITIAL_RACES.find(isUSports), id: Date.now() }];
+      // Goal race = CAN AM Classic (add it if this device's list doesn't have it)
+      const isGoalRace = r => /can\s*am/i.test(r.label || '');
+      if (!saved.races.some(isGoalRace)) {
+        saved.races = [...saved.races, { ...INITIAL_RACES.find(isGoalRace), id: Date.now() }];
       }
-      saved.races = saved.races.map(r => ({ ...r, isGoal: isUSports(r) }));
+      saved.races = saved.races.map(r => ({ ...r, isGoal: isGoalRace(r) }));
       saved.planVersion = PLAN_VERSION;
     }
     if (saved.weight && saved.weight.some(w => typeof w.lb !== 'number')) {
@@ -815,13 +742,13 @@ class App extends React.Component {
     const days = Math.max(0, Math.ceil((raceDate - new Date()) / 86400000));
     const race = { name: goalRace.label, date: raceDate.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' }), days };
 
-    const phaseColors = { Transition:CLAY, Build:BLUE, Adaptation:AMBER, Camp:GREEN, 'Race & Maintain':CLAY, 'Peak threshold':BLUE, Sharpen:BLUE, 'OUA Tune Up':CLAY, 'Confidence-Maintain':GREEN, 'U SPORTS Tune Up':CLAY, TBD:MUTE };
+    const phaseColors = { Transition:CLAY, Build:BLUE, Adaptation:AMBER, Camp:GREEN, 'Race & Maintain':CLAY, 'Peak threshold':BLUE, Sharpen:BLUE, 'OUA Tune Up':CLAY, 'Confidence-Maintain':GREEN, 'U SPORTS Tune Up':CLAY, 'Track Build':BLUE, 'Holiday Build':GREEN, 'CAN AM Week':CLAY, TBD:MUTE };
     const programMonday = mondayOf(new Date(S.programStart + 'T00:00:00'));
     const curWeekNum = weekNumberFor(mondayOf(new Date()), S.programStart);
     const phaseNow = { w: curWeekNum, phase: S.workouts[curWeekNum].phase };
     const keyFor = (r) => ((S.workouts[curWeekNum]||{}).key||[]).find(k => k.day === r.day && (r.type==='Workout' || r.type==='Long'));
     const sel = S.selectedWeek;
-    const phases = Array.from({length:10}, (_,i) => i+1).map(w => {
+    const phases = Array.from({length:TOTAL_WEEKS}, (_,i) => i+1).map(w => {
       const short = shortDate(addDays(programMonday, (w-1)*7)).replace(' ','');
       const phase = S.workouts[w].phase;
       const cur = w===phaseNow.w, selected = w===sel;
@@ -1055,6 +982,7 @@ class App extends React.Component {
       'Invitational': { bg:'#E7EFFD', c:'#2F6DF6' },
       'OUA Championship': { bg:'#FBF3D8', c:AMBER },
       'U SPORTS': { bg:'#fbe7e7', c:'#c0392b' },
+      'Track': { bg:'#e7f2ea', c:GREEN },
       'Other': { bg:'#EDE9F2', c:'#736B87' },
     };
     const todayIsoForRaces = isoDate(new Date());
@@ -1100,7 +1028,7 @@ class App extends React.Component {
         {key:'sub',label:'Type prefix',isSelect:true,options:['none','vs','at']},
         {key:'label',label:'Race name',isInput:true,type:'text',placeholder:'e.g. OUA Championship'},
         {key:'location',label:'Location',isInput:true,type:'text',placeholder:'e.g. Kingston, ON'},
-        {key:'tag',label:'Category',isSelect:true,options:['Time Trial','OUA','Invitational','OUA Championship','U SPORTS','Other']},
+        {key:'tag',label:'Category',isSelect:true,options:['Time Trial','OUA','Invitational','OUA Championship','U SPORTS','Track','Other']},
       ]},
       raceResult:{ title:'Log result — '+(S.form.label||''), submit:'Save result', fields:[
         {key:'time',label:'Finish time',isInput:true,type:'text',placeholder:'e.g. 19:45'},
@@ -1260,7 +1188,7 @@ class App extends React.Component {
             {v.showDesktopHeader && (
               <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',marginBottom:26,gap:16,flexWrap:'wrap'}}>
                 <div>
-                  <div style={{fontSize:13,color:'#7C7591',fontWeight:600}}>{v.todayStr} · Week {v.phaseNow.w} of 10 · {v.phaseNow.phase}</div>
+                  <div style={{fontSize:13,color:'#7C7591',fontWeight:600}}>{v.todayStr} · Week {v.phaseNow.w} of {TOTAL_WEEKS} · {v.phaseNow.phase}</div>
                   <h1 style={{margin:'5px 0 0',fontFamily:"'Bricolage Grotesque'",fontSize:34,fontWeight:800,letterSpacing:'-.025em',lineHeight:1}}>{v.headline}</h1>
                 </div>
                 <button onClick={v.openPrimary} style={{background:'#4B2E83',color:'#fff',fontWeight:600,fontSize:14,padding:'12px 19px',borderRadius:13,boxShadow:'0 8px 18px -8px rgba(75,46,131,.45)',whiteSpace:'nowrap',flex:'none'}}>{v.primaryLabel}</button>
@@ -1373,7 +1301,7 @@ class App extends React.Component {
                 <div style={{gridColumn:'1/-1',background:'#FFFFFF',border:'1px solid #E4DEF0',borderRadius:22,padding:24,boxShadow:'0 1px 2px rgba(36,26,56,.04), 0 10px 26px -18px rgba(36,26,56,.20)'}}>
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:8}}>
                     <div style={{display:'flex',alignItems:'center',gap:8}}>
-                      <div style={{fontFamily:"'Bricolage Grotesque'",fontWeight:700,fontSize:17}}>The 10-week arc</div>
+                      <div style={{fontFamily:"'Bricolage Grotesque'",fontWeight:700,fontSize:17}}>Track block · Dec 14 – Jan 10</div>
                       <button onClick={v.openProgramSettings} title="Edit program start date" style={{color:'#7C7591',fontSize:13}}>✎</button>
                     </div>
                     <div style={{fontSize:13,color:'#5B5470'}}>You're in <span style={{color:'#c1663f',fontWeight:700}}>Week {v.phaseNow.w} · {v.phaseNow.phase}</span> — {v.race.days} days to {v.race.name}.</div>
