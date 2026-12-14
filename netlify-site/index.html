@@ -35,7 +35,7 @@ const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 // Indoor track 2026–27 — block 1: Dec 14 – Jan 10 (XC fall plan is in git history, commit 337ee03)
 const PROGRAM_START_ISO = '2026-12-14';
 const TOTAL_WEEKS = 4;
-const PLAN_VERSION = 'track-2026-27-b1';
+const PLAN_VERSION = 'track-2026-27-b1-canam';
 const WEEK_TEMPLATE = [
   { day:'Mon', type:'Easy', km:13, strides:true, core:false, strength:'A' },
   { day:'Tue', type:'Easy', km:11, strides:true, core:true,  strength:null },
@@ -78,9 +78,9 @@ const WEEKLY_TEMPLATES = {
     { day:'Mon', type:'Workout', km:12, strides:false, core:false, strength:'A' },
     { day:'Tue', type:'Easy',    presc:'55–70 min easy', km:12, strides:true,  core:true,  strength:null },
     { day:'Wed', type:'Workout', km:12, strides:false, core:false, strength:'B' },
-    { day:'Thu', type:'Easy',    presc:'Race-day warm-up 20–30 min if racing CAN AM (otherwise day off or easy 55–70 min)', km:5, strides:false, core:false, strength:null },
-    { day:'Fri', type:'Easy',    presc:'CAN AM Classic (Windsor) or race-day warm-up 20–30 min — otherwise easy 55–70 min', km:6, strides:false, core:false, strength:null },
-    { day:'Sat', type:'Workout', km:10, strides:false, core:false, strength:null },
+    { day:'Thu', type:'Easy',    presc:'Race-day warm-up 20–30 min', km:5, strides:false, core:false, strength:null },
+    { day:'Fri', type:'Workout', km:8, strides:false, core:false, strength:null },
+    { day:'Sat', type:'Workout', km:7, strides:false, core:false, strength:null },
     { day:'Sun', type:'Long',    presc:'75–90 min long', km:17, strides:false, core:false, strength:null },
   ],
 };
@@ -169,7 +169,8 @@ const INITIAL_RACES = [
   { id:4, iso:'2026-10-16', sub:'at', label:'Hamilton Invitational', location:'Christie Lake Conservation Area · Dundas, ON', tag:'OUA & U SPORTS Selection', isGoal:false },
   { id:5, iso:'2026-10-31', sub:null, label:'OUA Championship', location:'Malden Park · Windsor, ON', tag:'OUA Championship', isGoal:false },
   { id:6, iso:'2026-11-14', sub:null, label:'U SPORTS Championship', location:'Christie Lake Conservation Area · Dundas, ON', tag:'U SPORTS', isGoal:false },
-  { id:7, iso:'2027-01-08', sub:'at', label:'CAN AM Classic', location:'Windsor, ON', tag:'Track', isGoal:true },
+  { id:7, iso:'2027-01-08', sub:'at', label:'CAN AM Classic — 3000 m', location:'Windsor, ON', tag:'Track', isGoal:true },
+  { id:8, iso:'2027-01-09', sub:'at', label:'CAN AM Classic — 1500 m', location:'Windsor, ON', tag:'Track', isGoal:true },
 ];
 
 const ACTIVATION_ROUTINE = [
@@ -231,10 +232,11 @@ const defaultState = {
       {id:'0', day:'Mon', name:'Intervals — 1000s', presc:'4–5 × 1000 m / 3 min rest, 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'1000s @ 3:20–3:25 · 200s @ 35–37'},
       {id:'1', day:'Wed', name:'Intervals — 600/400/200 sets', presc:'5 min tempo, 5 min rest, 2 × 200 m / 1 min, 3 min rest, 3 × (600 m / 3 min / 400 m / 1:30 / 200 m) with 3–4 min between sets, 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'Tempo 3:45–4:00/km · 200s 36–38 · 600 @ 1:51–1:54 · 400 @ 74–76 · 200 @ 37–38 · last 200s 35–37'},
       {id:'2', day:'Sat', name:'Outside Tempo / Hills', presc:'2–3 × 5 min tempo / 1 min rest, 5 min rest, then 6–8 × Brescia Hill (or 250–300 m hills), jog-down rest', pace:'Tempo 3:45–4:00/km · hills @ 90%'} ] },
-    4: { phase:'CAN AM Week', note:'CAN AM Classic week (V · W1). Intervals + weights Mon & Wed, Tue easy + strides + mobility & core at Thompson Arena 4:15pm. If racing CAN AM (Windsor, Jan 8–9): Thu warm-up 20–30 min, race Fri/Sat with a 20–30 min warm-up the day before. If not racing: Thu off or easy, Fri easy, Sat 2 × 5 min + 6–8 × 300 m. Sun long run.', long:'75–90 min long (Sun)', key:[
+    4: { phase:'CAN AM Week', note:'CAN AM Classic week (V · W1) — racing 3000 m Friday and 1500 m Saturday in Windsor. Intervals + weights Mon & Wed, Tue easy + strides + mobility & core at Thompson Arena 4:15pm, Thu race-day warm-up 20–30 min, Sun long run.', long:'75–90 min long (Sun)', key:[
       {id:'0', day:'Mon', name:'Intervals — 800s', presc:'1200 m / 4 min rest / 4–5 × 800 m (2:30 rest for the first 3, 3–3:30 for the last 1–2), 5 min rest, 2–4 × 200 m / 1 min + weights', pace:'1200 @ 4:00–4:08 · 800s 2:40–2:44, 2:40–2:44, 2:38–2:42, 2:38–2:42, 2:36–2:40 · 200s @ 35–37'},
       {id:'1', day:'Wed', name:'Intervals — 400s', presc:'5 min tempo, 5 min rest, 2 × 200 m / 1 min, 3 min rest, 4 × 400 m / 1:30, 3 min rest, 2–4 × 400 m / 2 min, 5 min rest, 2 × 200 m / 1 min + weights', pace:'Tempo 3:45–4:00/km · 200s 36–38 · 400s 72–76 then 71–74 · last 200s 35–37'},
-      {id:'2', day:'Sat', name:'CAN AM Classic — or 300s', presc:'Race at CAN AM Classic, Windsor · if not racing: 2 × 5 min / 1 min, 5 min rest, 6–8 × 300 m / 1:30 rest', pace:'Race effort · or tempo 3:45–4:00/km, 300s @ 49–52'} ] },
+      {id:'2', day:'Fri', name:'CAN AM Classic — 3000 m', presc:'Race — 3000 m at CAN AM Classic, Windsor', pace:'Full effort'},
+      {id:'3', day:'Sat', name:'CAN AM Classic — 1500 m', presc:'Race — 1500 m at CAN AM Classic, Windsor', pace:'Full effort'} ] },
   },
   recovery: { readiness:82, sleep:7.8, soreness:'Low', shin:'clear' },
   checkinLog: [],
@@ -274,9 +276,9 @@ class App extends React.Component {
       // Goal race = U SPORTS Championship (add it if this device's list doesn't have it)
       // Goal race = CAN AM Classic (add it if this device's list doesn't have it)
       const isGoalRace = r => /can\s*am/i.test(r.label || '');
-      if (!saved.races.some(isGoalRace)) {
-        saved.races = [...saved.races, { ...INITIAL_RACES.find(isGoalRace), id: Date.now() }];
-      }
+      // replace any earlier CAN AM entry with the 3000 m (Fri) + 1500 m (Sat) races
+      const canAm = INITIAL_RACES.filter(isGoalRace).map((r, i) => ({ ...r, id: Date.now() + i }));
+      saved.races = [...saved.races.filter(r => !isGoalRace(r) || r.result || r.time), ...canAm.filter(c => !saved.races.some(r => r.label === c.label && (r.result || r.time)))];
       saved.races = saved.races.map(r => ({ ...r, isGoal: isGoalRace(r) }));
       saved.planVersion = PLAN_VERSION;
     }
